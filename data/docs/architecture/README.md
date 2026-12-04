@@ -1,6 +1,6 @@
 # Veri Mimarisi Girisi
 
-SÃ¼rÃ¼m 2.0.0. [Ana Giris](../../README.md).
+Aktif paket ve sözleşme sürümleri [Ana Giris](../../README.md) belgesindedir. Phase 2 proje alanları ve kontenjan kararı [ADR-212](phase2-proje-karari.md) içinde.
 
 ```text
 Uygulama ekranlari
@@ -11,42 +11,42 @@ Uygulama ekranlari
   -> users / projects / applications
 ```
 
-Rules uygulama servisinden baÄŸÄ±msÄ±z zorlayÄ±cÄ± sÄ±nÄ±rdÄ±r. Bir dÃ¼ÄŸmeyi gizlemek yetkilendirme deÄŸildir. Admin/IAM eriÅŸimi Rules'Ä± aÅŸar; bu nedenle bu paket Admin hesabÄ± veya uzak veri iÅŸletim yetkisi daÄŸÄ±tmaz.
+Rules uygulama servisinden bağımsız zorlayıcı sınırdır. Bir düğmeyi gizlemek yetkilendirme değildir. Admin/IAM erişimi Rules'ı aşar; bu nedenle bu paket Admin hesabı veya uzak veri işletim yetkisi dağıtmaz.
 
 ## Fiziksel Yerlesim
 
 | Konum | Sorumluluk |
 |---|---|
-| contracts/ | Alanlar, JSON Schema codec sÃ¶zleÅŸmesi ve servis yazma farklarÄ± |
-| firestore/ | Tek Rules kaynaÄŸÄ±, CLI indeks manifesti, gerÃ§ek sorgu envanteri |
-| fixtures/ | GerÃ§ek Dart toMap testinden Ã¼retilen sentetik haritalar |
-| tests/unit/ | SÃ¶zleÅŸme doÄŸrulayÄ±cÄ±sÄ±nÄ±n olumlu/olumsuz senaryolarÄ± |
-| tests/emulator/ | GerÃ§ek yerel Firestore Rules ve atomik yazma testleri |
-| tests/flutter/ | Mevcut Dart modellerinin codec testleri; model kopyasÄ± iÃ§ermez |
-| validation/ | Kaynak commit/hash kaydÄ±, sorgu ve paket uyumu denetimi |
-| tools/ | Test koÅŸucularÄ± ve makine okunur kanÄ±t Ã¼retimi |
-| operations/ | Uzak hedefe geÃ§iÅŸ ve iÅŸletim sÄ±nÄ±rlarÄ± |
-| migrations/ | Mevcut veriye geÃ§iÅŸin koÅŸullarÄ±; otomatik migration yok |
-| privacy/ | KiÅŸisel veri kontrolleri ve aÃ§Ä±k kararlar |
-| docs/architecture/ | YalnÄ±z mimari giriÅŸ ve ADR |
-| docs/governance/ | BaÄŸlayÄ±cÄ± katkÄ± ve teslim kurallarÄ± |
-| docs/operations/ | GeliÅŸtirici rehberi |
+| contracts/ | Alanlar, JSON Schema codec sözleşmesi ve servis yazma farkları |
+| firestore/ | Tek Rules kaynağı, CLI indeks manifesti, gerçek sorgu envanteri |
+| fixtures/ | Gerçek Dart toMap testinden üretilen sentetik haritalar |
+| tests/unit/ | Sözleşme doğrulayıcısının olumlu/olumsuz senaryoları |
+| tests/emulator/ | Gerçek yerel Firestore Rules ve atomik yazma testleri |
+| tests/flutter/ | Mevcut Dart modellerinin codec testleri; model kopyası içermez |
+| validation/ | Kaynak commit/hash kaydı, sorgu ve paket uyumu denetimi |
+| tools/ | Test koşucuları ve makine okunur kanıt üretimi |
+| operations/ | Uzak hedefe geçiş ve işletim sınırları |
+| migrations/ | Mevcut veriye geçişin koşulları; otomatik migration yok |
+| privacy/ | Kişisel veri kontrolleri ve açık kararlar |
+| docs/architecture/ | Yalnız mimari giriş ve ADR |
+| docs/governance/ | Bağlayıcı katkı ve teslim kuralları |
+| docs/operations/ | Geliştirici rehberi |
 
-Model veya servis Ã¼retim kopyalarÄ± `data/` altÄ±nda tutulmaz. `reports/`, node_modules ve ham tasarÄ±m Ã§Ä±ktÄ±larÄ± Git dÄ±ÅŸÄ±dÄ±r. KÃ¶k `firebase.json`, FlutterFire nesnesini korur ve data/firestore kaynaklarÄ±na iÅŸaret eder. `data/firebase.json` yalnÄ±z loopback/demo Emulator koÅŸumudur; ikinci bir Rules dosyasÄ± deÄŸildir.
+Model veya servis üretim kopyaları `data/` altında tutulmaz. `reports/`, node_modules ve ham tasarım çıktıları Git dışıdır. Kök `firebase.json`, FlutterFire nesnesini korur ve data/firestore kaynaklarına işaret eder. `data/firebase.json` yalnız loopback/demo Emulator koşumudur; ikinci bir Rules dosyası değildir.
 
 ## Uygulama Akisi
 
-1. Auth katmanÄ± kimliÄŸi saÄŸlar. Misafir Auth hesabÄ± proje okuyabilir; proje oluÅŸturamaz, gÃ¼ncelleyemez, baÅŸvuramaz veya karar veremez.
-2. Profil sahibi, users/UID belgesini okur ve merge ile kaydeder. Eksik profil proje oluÅŸturmayÄ± engelleyen yeni bir ÅŸart deÄŸildir.
-3. ProjectService aÃ§Ä±k projeleri veya sahibin projelerini eÅŸitlik sorgusuyla dinler. SÄ±ralama mevcut kodda istemcidedir.
-4. Proje oluÅŸturulurken ownerId Auth UID, ilk memberIds yalnÄ±z sahibin UID'sidir. Servis zamanlarÄ± serverTimestamp ile ekler.
-5. BaÅŸvuru sabit `projectId_applicantId` belgesine transaction ile oluÅŸturulur. Rules canlÄ± projeyi, sahipliÄŸi, Ã¼yeliÄŸi ve aÃ§Ä±klÄ±k durumunu yeniden kontrol eder.
-6. BaÅŸvuran kendi baÅŸvurusunu; proje sahibi gelen baÅŸvurularÄ± UID filtresiyle dinler. Serbest baÅŸvuru listeleme reddedilir.
-7. Sahip pending baÅŸvuruyu rejected yapabilir. Accepted iÃ§in aynÄ± batch iÃ§inde yalnÄ±z ilgili baÅŸvuran, mevcut Ã¼ye listesinin sonuna eklenir. Her iki belge karÅŸÄ±lÄ±klÄ± `getAfter` kontrolÃ¼nden geÃ§er.
-8. Terminal karar deÄŸiÅŸtirilemez. Yeniden baÅŸvuru, Ã¼ye Ã§Ä±karma, proje silme ve sahip devri iÃ§in bu sÃ¼rÃ¼mde istemci izni yoktur.
+1. Auth katmanı kimliği sağlar. Misafir Auth hesabı proje okuyabilir; proje oluşturamaz, güncelleyemez, başvuramaz veya karar veremez.
+2. Profil sahibi, users/UID belgesini okur ve merge ile kaydeder. Eksik profil proje oluşturmayı engelleyen yeni bir şart değildir.
+3. ProjectService açık projeleri veya sahibin projelerini eşitlik sorgusuyla dinler. Sıralama mevcut kodda istemcidedir.
+4. Proje oluşturulurken ownerId Auth UID, ilk memberIds yalnız sahibin UID'sidir. Servis zamanları serverTimestamp ile ekler.
+5. Başvuru sabit `projectId_applicantId` belgesine transaction ile oluşturulur. Rules canlı projeyi, sahipliği, üyeliği ve açıklık durumunu yeniden kontrol eder.
+6. Başvuran kendi başvurusunu; proje sahibi gelen başvuruları UID filtresiyle dinler. Serbest başvuru listeleme reddedilir.
+7. Sahip pending başvuruyu rejected yapabilir. Accepted için aynı batch içinde yalnız ilgili başvuran, mevcut üye listesinin sonuna eklenir. Her iki belge karşılıklı `getAfter` kontrolünden geçer.
+8. Terminal karar değiştirilemez. Yeniden başvuru, üye çıkarma, proje silme ve sahip devri için bu sürümde istemci izni yoktur.
 
-Kararlar ve eski sÃ¼rÃ¼mden farklar [ADR sicilindedir](mimari-kararlar.md). ArÅŸivdeki 1.1.0 Ã¼rÃ¼n Ã¶nerileri, mevcut MVP'nin onaylanmÄ±ÅŸ Ã¶zellikleri olarak gÃ¶sterilmez.
+Kararlar ve eski sürümden farklar [ADR sicilindedir](mimari-kararlar.md). Arşivdeki 1.1.0 ürün önerileri, mevcut MVP'nin onaylanmış özellikleri olarak gösterilmez.
 
 ## Gercek Hedef Ve Entegrasyon
 
-7 Kasım 2026 tarihli [Firebase Denetimi](../operations/firebase-denetimi.md) ortak hedefi doğrular. Beş lib/ kaynağı yerel branch’te entegredir; tam verify gerçek servisleri Chrome/Auth/Firestore Emulator ile de sınar. Uzak main merge ve Rules yayını ayrı ekip onayıdır.
+Phase 1 veri altyapısı PR #4 ile main'e birleşti. Güncel verify, lib/ altındaki gerçek servisleri Chrome ve Auth/Firestore Emulator ile sınar. Phase 2 değişiklikleri ayrı PR incelemesi ve yetkili yayın onayı gerektirir. [7 Kasım 2026 Firebase Denetimi](../operations/firebase-denetimi.md) tarihli referans olarak korunur.

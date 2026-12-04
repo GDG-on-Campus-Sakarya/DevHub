@@ -50,7 +50,7 @@ Yol `projects/{projectId}`. Yeni ID mevcut Firestore add çağrısına uygun `[A
 
 category ve capacity dışındaki alanlar nihai Firestore belgesinde zorunludur. createdAt ve updatedAt servis tarafından eklenir. İsteğe bağlı alanlar yoksa eski belgeler geçerlidir ve toplu dönüşüm gerekmez. Null kabul edilmez. capacity yoksa kontenjan sınırı uygulanmaz. Kontenjan doluyken yeni başvuru ve ek üye kabulü reddedilir. completed proje yeni başvuru almaz. Önceden bekleyen başvurular için karar kuralları ve kontenjan denetimi sürer. Üye listesi yaratma ve atomik ekleme değişmezleriyle korunur. Admin yazmaları ayrı yetki sınırındadır.
 
-Şema [projects.schema.json](projects.schema.json). Proje silme servisi gözlenmediğinden istemci silme izni verilmez; bağlı başvurular için plansız orphan üretilmez.
+Şema [projects.schema.json](projects.schema.json). PR #6 proje ve bağlı başvuruları istemci batch'iyle silmeyi önerir. Rules, batch'in bağlı başvuruların tümünü kapsadığını doğrulayamıyor. İstemciden proje ve başvuru silme yetkisi kapalıdır. [ADR-212](../docs/architecture/phase2-proje-karari.md)
 
 ## Applications Ve ProjectApplication
 
