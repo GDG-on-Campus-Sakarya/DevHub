@@ -2,6 +2,17 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {read,validateCodec,assertCodec} from '../../validation/sozlesme.mjs';
 const rows=read('fixtures/model-ciktilari.json');
+test('Phase 2 project codec accepts optional fields and rejects invalid stored values', () => {
+  const base = rows.find(row => row.collection === 'projects').data;
+  const phase2 = read('fixtures/phase2-proje.json');
+  assertCodec('projects', base);
+  assertCodec('projects', {...base, ...phase2});
+  for (const fields of [{category: null}, {category: 1}, {capacity: null}, {capacity: 0},
+    {capacity: -1}, {capacity: 1.5}, {capacity: '2'}, {status: 'full'},
+    {capacity: 1, memberIds: ['alice','bob']}]) {
+    assert.equal(validateCodec('projects', {...base, ...fields}).valid, false, JSON.stringify(fields));
+  }
+});
 for(const row of rows)test(`codec:${row.collection}/${row.id} actual Dart map accepted`,()=>assertCodec(row.collection,row.data));
 test('unknown collection fails closed',()=>assert.equal(validateCodec('other',{}).valid,false));
 for(const row of rows)test(`codec:${row.collection}/${row.id} unknown field rejected`,()=>{
