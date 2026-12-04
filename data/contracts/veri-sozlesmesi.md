@@ -1,6 +1,6 @@
 # Ortak Veri Sozlesmesi
 
-Sürüm 2.0.0. Alanlar lowerCamelCase, koleksiyonlar users/projects/applications. Belge ID'si toMap içine yazılmaz. Koleksiyon dışı yazma kapalıdır. [Kaynak sicili](../validation/kaynaklar.json) gerçek model ve servis commit'lerini gösterir.
+Sürüm 2.1.0. Alanlar lowerCamelCase, koleksiyonlar users/projects/applications. Belge ID'si toMap içine yazılmaz. Koleksiyon dışı yazma kapalıdır. [Kaynak sicili](../validation/kaynaklar.json) gerçek model ve servis commit'lerini gösterir. Phase 2 kapsamı ve silme kararı [ADR-212](../docs/architecture/phase2-proje-karari.md) içindedir.
 
 ## Codec Ile Firestore Yazmasinin Ayrimi
 
@@ -41,14 +41,16 @@ Yol `projects/{projectId}`. Yeni ID mevcut Firestore add çağrısına uygun `[A
 | ownerName | string, 0..200 UTF-16 | mevcut servisin görünen ad kopyası; değişmez |
 | technologies | etiket listesi, 0..30 | sahip düzenler; Flutter/C# gibi gösterim değeri |
 | neededRoles | etiket listesi, 0..30 | sahip düzenler; Türkçe gösterim değeri |
-| status | open / closed | sahip düzenler |
+| category | isteğe bağlı string | sahip ekler, değiştirir veya alanı kaldırır |
+| capacity | isteğe bağlı pozitif tam sayı | sahip düzenler, mevcut üye sayısından az olamaz |
+| status | open / closed / completed | sahip düzenler, full hesaplanan UI durumudur |
 | memberIds | benzersiz UID listesi | başlangıçta yalnız sahip; kabul ile bir UID eklenir |
 | createdAt | Firestore Timestamp | oluştururken sunucu zamanı; değişmez |
 | updatedAt | Firestore Timestamp | her yazmada sunucu zamanı; createdAt'tan eski olamaz |
 
-Tüm alanlar nihai Firestore belgesinde bulunur. İlk sekiz alan codec çıktısıdır; son iki alan servis tarafından eklenir. Ekip üye sayısı için eski keyfi 50 sınırı zorunlu tutulmaz; Firestore belge/batch sınırları yine geçerlidir. Üye listesi Rules'da her update'te baştan keyfi değerlerle yeniden kurulamaz; yaratma ve atomik ekleme değişmezleriyle korunur. Admin'in geçersiz belge yazması bu garantinin dışındadır.
+category ve capacity dışındaki alanlar nihai Firestore belgesinde zorunludur. createdAt ve updatedAt servis tarafından eklenir. İsteğe bağlı alanlar yoksa eski belgeler geçerlidir ve toplu dönüşüm gerekmez. Null kabul edilmez. capacity yoksa kontenjan sınırı uygulanmaz. Kontenjan doluyken yeni başvuru ve ek üye kabulü reddedilir. completed proje yeni başvuru almaz. Önceden bekleyen başvurular için karar kuralları ve kontenjan denetimi sürer. Üye listesi yaratma ve atomik ekleme değişmezleriyle korunur. Admin yazmaları ayrı yetki sınırındadır.
 
-Şema [projects.schema.json](projects.schema.json). Proje silme servisi gözlenmediğinden istemci silme izni verilmez; bağlı başvurular için plansız orphan üretilmez.
+Şema [projects.schema.json](projects.schema.json). PR #6 proje ve bağlı başvuruları istemci batch'iyle silmeyi önerir. Rules, batch'in bağlı başvuruların tümünü kapsadığını doğrulayamıyor. İstemciden proje ve başvuru silme yetkisi kapalıdır. [ADR-212](../docs/architecture/phase2-proje-karari.md)
 
 ## Applications Ve ProjectApplication
 

@@ -2,10 +2,11 @@ import {test,before,beforeEach,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,setDoc,updateDoc,getDoc,getDocs,collection,query,where,writeBatch,serverTimestamp,Timestamp,deleteDoc,runTransaction,setLogLevel,arrayUnion} from 'firebase/firestore';
+import {doc,setDoc,updateDoc,getDoc,getDocs,collection,query,where,writeBatch,serverTimestamp,Timestamp,deleteDoc,deleteField,runTransaction,setLogLevel,arrayUnion} from 'firebase/firestore';
 setLogLevel('silent');
 const P='AbCdEfGhIjKlMnOpQrSt', Q='ZbCdEfGhIjKlMnOpQrSt';
 const rows=JSON.parse(readFileSync(new URL('../../fixtures/model-ciktilari.json',import.meta.url)));
+const phase2=JSON.parse(readFileSync(new URL('../../fixtures/phase2-proje.json',import.meta.url)));
 const base=c=>structuredClone(rows.find(r=>r.collection===c).data);
 const stamp=()=>({createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
 const project=()=>({...base('projects'),...stamp()});
@@ -172,6 +173,79 @@ test('Q01-Q04 exact service queries work; unconstrained application query denied
   }
   await assertFails(getDocs(collection(db('alice'),'applications')));
   await assertFails(getDocs(query(collection(db('charlie'),'applications'),where('applicantId','==','bob'))));
+});
+const projectPatch = fields => ({...fields, updatedAt: serverTimestamp()});
+
+test('P201 owner writes Phase 2 fixture and can remove optional fields', async () => {
+  const owner = db('alice');
+  await assertSucceeds(setDoc(pr(owner,Q), {...project(), ...phase2}));
+  await assertSucceeds(updateDoc(pr(owner), projectPatch(phase2)));
+  const updated = (await getDoc(pr(owner))).data();
+  for (const [field, value] of Object.entries(phase2)) assert.equal(updated[field], value);
+  await assertSucceeds(updateDoc(pr(owner), projectPatch({category: deleteField(), capacity: deleteField()})));
+  const cleared = (await getDoc(pr(owner))).data();
+  assert.equal(Object.hasOwn(cleared, 'category'), false);
+  assert.equal(Object.hasOwn(cleared, 'capacity'), false);
+});
+
+test('P202 Phase 2 fields retain owner and metadata checks', async () => {
+  await assertFails(updateDoc(pr(db('bob')), projectPatch(phase2)));
+  await assertFails(updateDoc(pr(db('alice')), projectPatch({...phase2, ownerName: 'Different'})));
+});
+
+test('P203 invalid category, capacity and stored full status are denied', async () => {
+  const owner = db('alice');
+  for (const fields of [{category: 5}, {category: null}, {capacity: 0}, {capacity: -1},
+    {capacity: 1.5}, {capacity: '2'}, {capacity: null}, {status: 'full'}]) {
+    await assertFails(setDoc(pr(owner,Q), {...project(), ...fields}));
+    await assertFails(updateDoc(pr(owner), projectPatch(fields)));
+  }
+  await apply();
+  await assertSucceeds(decide());
+  await assertFails(updateDoc(pr(owner), projectPatch({capacity: 1})));
+  await assertSucceeds(updateDoc(pr(owner), projectPatch({capacity: 2})));
+});
+
+test('P204 completed projects reject new applications and preserve pending rejection', async () => {
+  await apply();
+  await assertSucceeds(updateDoc(pr(db('alice')), projectPatch({status: 'completed'})));
+  await assertFails(apply('charlie'));
+  await assertSucceeds(decide('rejected'));
+  assert.deepEqual((await getDoc(pr(db('alice')))).data().memberIds, ['alice']);
+});
+
+test('P205 concurrent accepts respect the final seat and keep decisions atomic', async () => {
+  await assertSucceeds(updateDoc(pr(db('alice')), projectPatch({capacity: 2})));
+  await apply('bob');
+  await apply('charlie');
+  const applicants = ['bob','charlie'];
+  const outcomes = await Promise.allSettled(applicants.map(uid => decide('accepted','alice',uid)));
+  assert.equal(outcomes.filter(result => result.status === 'fulfilled').length, 1);
+  const winner = applicants[outcomes.findIndex(result => result.status === 'fulfilled')];
+  const waiting = applicants.find(uid => uid !== winner);
+  assert.equal((await getDoc(ar(db(winner),winner))).data().status, 'accepted');
+  assert.equal((await getDoc(ar(db(waiting),waiting))).data().status, 'pending');
+  await assertFails(apply('dave'));
+  await assertSucceeds(decide('rejected','alice',waiting));
+  assert.deepEqual((await getDoc(pr(db('alice')))).data().memberIds, ['alice',winner]);
+});
+
+test('P206 Q05 owner lookup is allowed, while client deletion preserves both records', async () => {
+  await apply();
+  const owner = db('alice');
+  const lookup = store => query(collection(store,'applications'),
+    where('projectId','==',P), where('ownerId','==','alice'));
+  const matches = await assertSucceeds(getDocs(lookup(owner)));
+  assert.deepEqual(matches.docs.map(item => item.id), [`${P}_bob`]);
+  await assertFails(getDocs(lookup(db('charlie'))));
+  const batch = writeBatch(owner);
+  batch.delete(matches.docs[0].ref);
+  batch.delete(pr(owner));
+  await assertFails(batch.commit());
+  await assertFails(deleteDoc(pr(db('charlie'))));
+  await assertFails(deleteDoc(ar(db('bob'))));
+  assert.equal((await getDoc(pr(owner))).exists(), true);
+  assert.equal((await getDoc(ar(owner))).data().status, 'pending');
 });
 for(const [c,key,bad] of [
   ['users','name','a'.repeat(101)],['users','skills',[123]],['users','skills',[true]],['users','skills',[null]],['users','skills',[{}]],

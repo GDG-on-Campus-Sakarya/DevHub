@@ -1,0 +1,14 @@
+{
+  "baseMain": "a9019ddfd19d61b01d2a44bb63e911692a42d822",
+  "branch": "feat/security-qa",
+  "projectsModuleReference": "d56687da7a7a1bd5da34ae9127c289c41d52c9b1",
+  "hashFormat": "SHA-256 of Git blob bytes",
+  "files": {
+    "lib/models/app_user.dart": "ea7ab1bdaea4bbfd76b2e7aa4a7abc22c624be7b5a2f96c0764785cdd27f05cf",
+    "lib/models/project.dart": "482eb9e4fd3ed86a5621f4f9edbd2e60b5be28969cb48cc12df8bc8c6f785420",
+    "lib/models/project_application.dart": "6dad73eb079cb223410d9a72a4050802ff3622ef4077cef89e6b5812776f2315",
+    "lib/services/auth_service.dart": "3095997d7c84fbc0cdf8483bec2640e5b7834f0adeb123b3a6145be3890458e1",
+    "lib/services/firestore_service.dart": "271b4d0c370cd0b68c9218967c0bfffa27cdc6ef57bf4766d20272ac3ed95c84",
+    "lib/services/project_service.dart": "99d0a0fb0557cd535b8de949e1d375fb3dff40bdb78b4c5566f0d97cd89e01cb"
+  }
+}

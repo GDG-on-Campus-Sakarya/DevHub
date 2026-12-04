@@ -1,5 +1,7 @@
 # Mimari Kararlari
 
+- [ADR-212 Phase 2 proje sözleşmesi ve silme](phase2-proje-karari.md)
+
 ## ADR-201 - Mevcut Flutter Sozlesmesi Esastir
 
 Durum: ekip geri bildirimiyle uygulanmÄ±ÅŸ yerel katkÄ±, PR incelemesi bekliyor. 4 KasÄ±m 2026.
