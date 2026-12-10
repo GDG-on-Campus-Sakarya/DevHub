@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:devhub/models/project.dart';
+import 'package:devhub/screens/projects/create_project_screen.dart';
 import 'package:devhub/screens/projects/project_detail_screen.dart';
 import 'package:devhub/screens/projects/projects_screen.dart';
 import 'package:devhub/services/project_service.dart';
@@ -233,6 +234,65 @@ void main() {
         find.text('Bu projenin kontenjanı dolmuştur.'),
         findsOneWidget,
       );
+
+      await service.dispose();
+    });
+
+    testWidgets(
+        'ProjectsScreen mobil, tablet ve desktop boyutlarinda tasmasiz acilir',
+        (tester) async {
+      final service = _FakeProjectService(
+        initialProjects: const [
+          Project(
+            id: '1',
+            title: 'Campus App',
+            description: 'Üniversite kampüs rehberi ve etkinlik takibi.',
+            ownerId: 'u1',
+            category: 'Mobil',
+            technologies: ['Flutter', 'Dart'],
+            status: Project.statusOpen,
+            memberIds: ['u1'],
+            capacity: 4,
+          ),
+        ],
+      );
+
+      for (final size in const [
+        Size(390, 844),
+        Size(768, 1024),
+        Size(1366, 768),
+        Size(1440, 900),
+        Size(1920, 1080),
+      ]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        await tester.pumpWidget(
+          MaterialApp(home: ProjectsScreen(service: service)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Campus App'), findsOneWidget);
+      }
+
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      await service.dispose();
+    });
+
+    testWidgets('CreateProjectScreen form dogrulamalari calisir',
+        (tester) async {
+      final service = _FakeProjectService();
+
+      await tester.pumpWidget(
+        MaterialApp(home: CreateProjectScreen(service: service)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Kaydet'));
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('En az 3 karakter gir.'), findsOneWidget);
+      expect(find.text('Açıklama en az 10 karakter olmalı.'), findsOneWidget);
 
       await service.dispose();
     });

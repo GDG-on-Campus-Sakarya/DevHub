@@ -10,6 +10,12 @@ class _FakeUser implements User {
   @override
   final String uid;
 
+  @override
+  String? get displayName => 'Enes Yılmaz';
+
+  @override
+  String? get email => 'enes@sakarya.edu.tr';
+
   _FakeUser({required this.uid});
 
   @override
@@ -74,7 +80,9 @@ void main() {
       for (final size in const [
         Size(390, 844), // Mobil
         Size(768, 1024), // Tablet
-        Size(1440, 900), // Desktop
+        Size(1366, 768), // Desktop 1366x768
+        Size(1440, 900), // Desktop 1440x900
+        Size(1920, 1080), // Desktop 1920x1080
       ]) {
         await _pumpWithSize(tester, size, HomeScreen(authService: auth));
         expect(find.text('DevHub'), findsWidgets);
@@ -100,6 +108,16 @@ void main() {
       await tester.tap(find.byTooltip('Menüyü aç'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Enes Yılmaz'), findsOneWidget);
+      expect(find.text('enes@sakarya.edu.tr'), findsOneWidget);
+      expect(find.text('Ana sayfa'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PopupMenuItem<String>),
+          matching: find.text('Proje oluştur'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Giriş yap'), findsNothing);
       expect(find.text('Kayıt ol'), findsNothing);
       expect(find.text('Profilim'), findsOneWidget);
@@ -114,8 +132,16 @@ void main() {
       await tester.tap(find.byTooltip('Menüyü aç'));
       await tester.pumpAndSettle();
 
+      expect(find.text('DevHub Hesabı'), findsOneWidget);
       expect(find.text('Giriş yap'), findsOneWidget);
       expect(find.text('Kayıt ol'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PopupMenuItem<String>),
+          matching: find.text('Proje oluştur'),
+        ),
+        findsNothing,
+      );
       expect(find.text('Çıkış yap'), findsNothing);
 
       await auth.dispose();
