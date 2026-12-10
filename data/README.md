@@ -1,18 +1,16 @@
 # DevHub Veri Altyapisi
 
-Paket **2.1.0**, veri sözleşmesi **2.0.0**, 7 Kasım 2026. Ortak hedef **devhub-34108**; veritabanı **(default), eur3, FIRESTORE_NATIVE / STANDARD**. Bu teslim inceleme ve entegrasyon için hazırlanmış veri mühendisliği katkısıdır. Giriş bu dosyadır.
+Paket **2.2.0**, veri sözleşmesi **2.1.0**. Ortak hedef **devhub-34108**. Phase 2 proje alanları, kontenjan kuralları ve silme değerlendirmesi [ADR-212](docs/architecture/phase2-proje-karari.md) içinde. Başlangıç main commit'i ve Dart kaynak hash'leri [Phase 2 Baslangic Kaydi](validation/phase2-baslangic.json) içinde.
 
-## Tamamlanan Is
+## Veri Katmani
 
-Ortak Firebase gerçek API'lerle salt okunur incelendi: hesap erişimi, proje/uygulama, SDK eşleşmesi, veritabanı, yayımdaki Rules, indeks/alan yapılandırması, dört gerçek sorgu, Auth ve Hosting bilgileri doğrulandı. [Firebase Denetimi](docs/operations/firebase-denetimi.md), tarihli [Hedef Kaydi](validation/firebase-hedefi.json).
-
-Enes'in AppUser/FirestoreService ve Canan'ın Project/ProjectApplication/ProjectService kaynakları mevcut `lib/` yollarına, kendi feature commit'lerindeki içerikleri değiştirilmeden alındı. Aynı modelleri data/ içine kopyalayan yeni bir üretim katmanı yoktur. [Kaynak Sicili](validation/kaynaklar.json) commit/hash ve yerel entegrasyonu kaydeder. Uzak main'e merge/push yapılmadı; bu teslim yerel birleştirilmiş çalışma ağacıdır. Bu paket birleştirmeye hazır yerel katkıyı içerir.
+Üretim modelleri ve servislerinin kaynağı uygulama `lib/` dizinidir. [Kaynak Sicili](validation/kaynaklar.json) Phase 1 entegrasyonunu kaydeder. Phase 2 veri değişiklikleri şema, Rules, test ve dokümantasyonu kapsar.
 
 Güvenlik; kendi profilini değiştirme, özel email, proje sahipliği, sabit başvuru anahtarı, canlı proje durumu, terminal karar ve atomik kabul/üyelik üzerinde zorlanır. [Ortak Veri Sozlesmesi](contracts/veri-sozlesmesi.md), [Guvenlik](firestore/guvenlik-sozlesmesi.md).
 
 ## Calistirma
 
-Node.js 24.x, npm, Java 21+, Flutter 3.47.7 ve Chrome gerekir. CLI kilitli paket bağımlılığıdır. Uygulama deposunda bu teslimin kök config ve lib/ dosyalarını kontrollü birleştirin; sonra `data/` içinde:
+Node.js 24.x, npm, Java 21+, Flutter 3.47.7 ve Chrome gerekir. CLI kilitli paket bağımlılığıdır. Güncel uygulama deposunun `data/` dizininde çalıştırın.
 
 ```bash
 npm ci --ignore-scripts
@@ -38,7 +36,7 @@ Bu komut sabit ortak hedefe yalnız izinli metadata ve count sorguları gönderi
 | Mimari ve değişiklik gerekçeleri | [Mimari Giris](docs/architecture/README.md), [ADR](docs/architecture/mimari-kararlar.md) |
 | Alanlar / servisler | [Veri Sozlesmesi](contracts/veri-sozlesmesi.md), üç JSON Schema |
 | Tek Rules kaynağı | [firestore.rules](firestore/firestore.rules) |
-| Dört sorgu ve indeks | [Envanter](firestore/sorgu-envanteri.json), [Indeks Aciklamasi](firestore/indeks-aciklamasi.md) |
+| Sorgular ve indeks | [Envanter](firestore/sorgu-envanteri.json), [Indeks Aciklamasi](firestore/indeks-aciklamasi.md) |
 | Katkı disiplini | [Calisma Kurallari](docs/governance/calisma-kurallari.md) |
 | Diğer geliştiricilerin kullanımı | [Gelistirici Rehberi](docs/operations/gelistirici-kullanim-rehberi.md) |
 | Kişisel veri | [Kisisel Veri Kurallari](privacy/kisisel-veri-kurallari.md) |
@@ -46,6 +44,6 @@ Bu komut sabit ortak hedefe yalnız izinli metadata ve count sorguları gönderi
 
 ## Yayin Durumu
 
-Ortak Firebase'de halen **deny-all Rules** yayındadır. İstemci veri akışlarının orada çalışması için bu katkının Rules'ı PR'da incelenip yetkili kişi tarafından yayımlanmalıdır. Yerel test başarısı bu onayın yerine geçmez. Gerçek Firebase sorguları OAuth IAM ile indeks/sorgu biçimini doğrular; yayımdaki istemci Rules izinlerini geçmiş saymaz. UI uçtan uca test ve kurumsal kişisel veri kararları ayrıca tamamlanır. **productionReady=false; deploy yapılmadı.**
+7 Kasım 2026 [Hedef Kaydi](validation/firebase-hedefi.json) tarihsel kanıttır. 4 Aralık 2026 salt okunur denetiminde ortak Firebase'de Phase 1 Rules görüldü. Phase 2 Rules incelemesi ve yetkili yayın onayı gerekir. OAuth IAM sorguları istemci Rules kabulünü kapsamaz. **productionReady=false.**
 
-1.1.0 ve 2.0.0 çıktıları tarihsel arşivde korunur; önceki teslim yeni ZIP'in tarihsel bölümündedir. Eski data/ klasörü yeni data/ üzerine açılmaz. Seed/migration/snapshot/restore referansları yeni sözleşmeye uyarlanmadan çalıştırılmaz; bu MVP'nin zorunlu dağıtım adımları değildir.
+Seed, migration ve snapshot/restore araçları veri işletimi kapsamındadır. Depodaki çalıştırma koşulları [Isletim](operations/README.md) içinde kayıtlıdır.

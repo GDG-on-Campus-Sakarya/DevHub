@@ -6,9 +6,7 @@ Her geliştirici [Ana Giris](../../README.md) ve [Veri Sozlesmesi](../../contrac
 
 ## Dosyalari Uygulama
 
-Kaynak ZIP'i tam Flutter uygulaması değildir. Güncel uygulama deposunda ayrı branch açın; docs/TEAM_WORKFLOW.md sahipliğini koruyun. data/ yanında kök firebase.json/analysis_options.yaml ve mevcut lib/models/lib/services dosyaları da teslimin parçasıdır. Bunlar Enes/Canan kaynaklarının aynısıdır; sicilde hash/commit bulunur. Ekip bu feature kodlarını zaten birleştirmişse karşılıklı diff'i çözün; mevcut daha yeni kodu körlemesine ezmeyin. Üretim modelleri yalnız lib/ içinde kalır.
-
-Kök firebase.json içindeki FlutterFire nesnesini koruyarak data/firestore yollarını birleştirin. .firebaserc referansı devhub-34108 default'unu gösterir; başka takım alias'larını silmeyin. Feature dalından gelen eski kök firestore.rules kaldırılır; tek kaynak data/firestore/firestore.rules'tır. analysis_options.yaml yalnız node_modules/reports içindeki yabancı/üretilmiş Dart kaynaklarını analizden çıkarır. Uygulama pubspec.yaml ve UI kaynakları değiştirilmedi.
+Güncel uygulama deposunda atanmış branch üzerinden çalışın ve `docs/TEAM_WORKFLOW.md` sahipliğine uyun. Üretim modelleri ve servisleri `lib/models/` ve `lib/services/` içindedir. Kök `firebase.json` dosyası FlutterFire ayarlarını ve Rules/indeks yollarını taşır. Tek Rules kaynağı `data/firestore/firestore.rules` dosyasıdır. `.firebaserc` varsayılan hedefi `devhub-34108` olarak gösterir.
 
 ## Kurulum
 
@@ -31,6 +29,10 @@ Profil ekranı FirestoreService.streamUserProfile/getUserProfile/saveUserProfile
 
 ProjectService mevcut streamOpenProjects/streamMyProjects/streamProject/createProject/updateProject metotlarını sunar. ownerId oturumdan gelir. Yeni revision/flags/sahip alanları forma eklenmez. Zamanları servis serverTimestamp ile yazar. Koleksiyon, alan ve durumlar sözleşmeye uyar.
 
+Phase 2 proje formu isteğe bağlı `category` ve `capacity` alanlarını mevcut ProjectService üzerinden gönderir. Kontenjan proje sahibini de içeren `memberIds` listesini kapsar. Boş bırakıldığında proje sınırsızdır. Firestore'da `open`, `closed` ve `completed` saklanır. Arayüz doluluk durumunu modelden hesaplar. Kapalı, tamamlanmış ve dolu projeler yeni başvuru almaz.
+
+İstemci proje veya başvuru silemez. PR #6'nın silme arayüzünü kullanıma açmadan önce ekip, arşivleme ya da güvenilir backend üzerinden silme yolunu karara bağlar. [ADR-212](../architecture/phase2-proje-karari.md)
+
 Başvuru applyToProject ile sabit projectId_applicantId yolunda transaction ile oluşur. Güncel proje kullanılmalı; Rules canlı sahiplik/üyelik/açıklığı kontrol eder. Proje kapanmış veya başlığı değişmişse istemcideki eski nesne yazmayı geçiremez. Hata sonrası güncel projeyi okuyun. Mükerrer veya reddedilen başvuru için yeni belge ID'si üretmeyin.
 
 Karar decideApplication ile verilir. Accepted ve üye ekleme aynı batch+arrayUnion içindedir. Bunları iki çağrıya ayırmayın. Terminal karar yeniden açılmaz. Başvuran kendi durumunu, sahip başka projeyi değiştiremez. Üye çıkarma/yeniden başvuru/sahip devri ayrı kapsam kararı gerektirir.
@@ -41,4 +43,4 @@ Snapshot stream'inin ilk olayı cache'den gelebilir; ekranda akışı dinlemeyi 
 
 Email/parola açık, anonim Auth sağlayıcısı kapalı gözlendi. Rules anonim Auth okumayı destekler; bu, ortak projede misafir girişin etkin olduğu anlamına gelmez. Misafir akışı isteniyorsa Auth/ürün sorumlusu ayrı karar verir. Veri paketi sağlayıcı ayarını değiştirmez.
 
-Ortak hedefteki deny-all Rules PR onayıyla yetkili kişi tarafından değiştirilmeden uygulama veri erişimi açılmaz. [Teslim Ve Yayin](../../operations/teslim-ve-yayin.md) sıra ve geri dönüşü açıklar. Ayrı branch/PR, normal verify ve test raporu zorunludur. Yerel kaynak entegrasyonu uzak main merge'i değildir; uzak PR/push/deploy bu teslimde yapılmadı.
+4 Aralık 2026 salt okunur denetiminde ortak hedefte Phase 1 Rules görüldü. Phase 2 alanlarına göre uygulama davranışı açılmadan önce Rules incelemesi ve yetkili yayın onayı gerekir. [Teslim Ve Yayin](../../operations/teslim-ve-yayin.md) sıra ve geri dönüşü açıklar. Ayrı branch ve PR üzerinden normal verify ve test raporu sunulur.

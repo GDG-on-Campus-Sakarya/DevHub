@@ -24,6 +24,8 @@ const emulator=read('firebase.json');assert.equal(emulator.emulators.firestore.h
 assert.equal(emulator.firestore.rules,'firestore/firestore.rules');
 assert.equal(emulator.firestore.indexes,'firestore/firestore.indexes.json');
 const rows=read('fixtures/model-ciktilari.json');for(const row of rows)assertCodec(row.collection,row.data);
+const phase2Project = { ...rows.find(row => row.collection === 'projects').data, ...read('fixtures/phase2-proje.json') };
+assertCodec('projects', phase2Project);
 assert.deepEqual([...new Set(rows.map(r=>r.collection))].sort(),[...collections].sort());
 const rules=readFileSync(resolve(data,'firestore/firestore.rules'),'utf8');
 for(const c of collections){

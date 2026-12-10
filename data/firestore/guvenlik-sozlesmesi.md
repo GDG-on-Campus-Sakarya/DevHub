@@ -21,6 +21,8 @@ Tek uygulanabilir kaynak [firestore.rules](firestore.rules). Kök firebase.json 
 
 ## Atomik Butunluk
 
+Phase 2'de capacity pozitif tam sayıdır ve üye sayısının altına inemez. Rules yeni başvuru için projenin hem önceki hem sonraki halinde boş yer arar. Kabulde proje belgesinin nihai üye listesi kontenjan sınırına tabidir. completed ve closed yeni başvuru almaz. İstemci silme izinleri [ADR-212](../docs/architecture/phase2-proje-karari.md) kapsamında kapalıdır.
+
 Başvuru oluşturma yalnız create iznine dayanır. Aynı sabit belgeye ikinci set update olur ve başvurana update izni verilmez. Servisin ön kontrolü ve transaction'ı kullanıcı deneyimini destekler; güvence keyfî istemciler için de Rules tarafından uygulanır. Rejected sonrası silip tekrar create yapılamaz; istemci delete kapalıdır.
 
 Kabulde başvurunun eski durumu pending olmalıdır. Yeni durum accepted olur ve yalnız status/updatedAt değişir. `getAfter(project)` mevcut üye listesine tam olarak ilgili UID'nin eklendiğini zorlar. Karşı tarafta proje güncellemesi `get(application)` pending ve `getAfter(application)` accepted geçişini zorlar. Üye listesi başa/ortaya yazılamaz, eskiler silinemez, fazladan üye eklenemez. Aynı transaction/batch dışında iki ardışık çağrı başarısız olur. Bu yaklaşım mevcut ProjectService batch/arrayUnion davranışıyla uyumludur.

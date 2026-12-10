@@ -9,8 +9,10 @@ Esas manifest [firestore.indexes.json](firestore.indexes.json), dört gerçek ç
 | streamMyApplications | applications.applicantId == UID | istemcide createdAt | sentetik eşleşmeyen UID ile HTTP 200, count 0 |
 | streamIncomingApplications | applications.ownerId == UID | istemcide createdAt | sentetik eşleşmeyen UID ile HTTP 200, count 0 |
 
-Incoming projectId süzmesi istemcidedir; ikinci sunucu filtresi veya server orderBy sanılmaz. Ortak hedefte özel composite indeks yok, custom field override yok; varsayılan tek alan ASCENDING/DESCENDING/CONTAINS indeksleri READY. Aktif boş manifest bu gözlenen durum ve mevcut servis çağrılarıyla uyumludur. Eski 35 indeks/374 varsayımsal kombinasyon bu kodun gereği değildir.
+Incoming projectId süzmesi ve createdAt sıralaması istemcidedir. 4 Aralık 2026 salt okunur denetiminde Q01–Q04 count sorguları HTTP 200 döndü. Özel composite indeks veya uygulama alanı muafiyeti görülmedi. Varsayılan tek alan ASCENDING/DESCENDING/CONTAINS indeksleri READY durumundaydı.
 
-Gerçek sorgular OAuth IAM ile count olarak çalıştırıldı; müşteri belgesi indirilmedi. Bu; sorgu/indeks biçimi kanıtıdır, istemci Security Rules testi veya performans/kota testi değildir. Yetki testleri Emulator'da ayrıca yapılır. Ortak hedefteki deny-all Rules hâlen istemci işlemlerini kapatır.
+Q05, PR #6'daki silme hazırlığı için `applications` üzerinde `projectId == proje` ve `ownerId == UID` eşitliklerini kullanır. [Firestore indeks birleştirmesi](https://firebase.google.com/docs/firestore/query-data/index-overview#use_index_merging) bu şekli mevcut tek alan indeksleriyle karşılayabilir. Bu nedenle manifest değişmedi. Q05'in sorgu yetkisi Emulator'da doğrulandı. Q05 ortak hedefte çalıştırılmadı.
+
+Gerçek sorgular OAuth IAM ile yalnız count olarak çalıştırıldı. İstemci Security Rules kabulü ve performans ayrı test kapsamıdır. İstemci yetki testleri Emulator'da çalışır.
 
 Yeni where/orderBy/cursor/collectionGroup eklenirse servis, envanter, manifest ve test birlikte güncellenir. İstemci sıralaması mevcut davranıştır; büyük veri ölçek çözümü sayılmaz. Yayın onayından hemen önce uzak indeksler tekrar incelenir; boş manifest gerekçesiyle sonradan eklenmiş ekip indeksleri silinmez, --force kullanılmaz.

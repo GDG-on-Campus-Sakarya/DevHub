@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "projects codec 2.0.0",
+  "title": "projects codec 2.1.0",
   "type": "object",
   "additionalProperties": false,
+  "x-capacityCoversMembers": true,
   "required": [
     "title",
     "description",
@@ -64,10 +65,18 @@
         "maxLength": 200
       }
     },
+    "category": {
+      "type": "string"
+    },
+    "capacity": {
+      "type": "integer",
+      "minimum": 1
+    },
     "status": {
       "enum": [
         "open",
-        "closed"
+        "closed",
+        "completed"
       ]
     },
     "memberIds": {

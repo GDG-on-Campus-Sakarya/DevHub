@@ -36,7 +36,8 @@ for(const step of steps.filter(s=>['unit','emulator'].includes(s.name))){
   for(const line of log.split(/\r?\n/)){try{const e=JSON.parse(line);if(e.kind==='case')tests.push({...e,suite:step.name});}catch{}}
 }
 const changed=sourceHash!==hash();
-const required=Array.from({length:28},(_,i)=>`S${String(i+1).padStart(2,'0')} `).concat(['Q01-Q04 ']);
+const required=Array.from({length:28},(_,i)=>`S${String(i+1).padStart(2,'0')} `)
+  .concat(['Q01-Q04 ', 'P201 ', 'P202 ', 'P203 ', 'P204 ', 'P205 ', 'P206 ']);
 const coverage=required.every(prefix=>tests.some(t=>t.suite==='emulator'&&t.status==='PASS'&&t.name.startsWith(prefix)));
 const load=name=>existsSync(resolve(data,'reports',name))?JSON.parse(readFileSync(resolve(data,'reports',name),'utf8')):null;
 const service=load('flutter-servis-uyumu.json'),codec=load('flutter-uyumu.json'),application=load('uygulama-uyumu.json');

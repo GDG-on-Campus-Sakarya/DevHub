@@ -38,6 +38,23 @@
       "projectId": "client filter"
     }
   ],
+  "phase2CandidateQueries": [
+    {
+      "id": "Q05",
+      "source": "PR #6 at d56687da7a7a1bd5da34ae9127c289c41d52c9b1",
+      "method": "deleteProject",
+      "collection": "applications",
+      "filters": [
+        { "field": "projectId", "operator": "==", "value": "project.id" },
+        { "field": "ownerId", "operator": "==", "value": "auth.uid" }
+      ],
+      "terminal": "get",
+      "serverOrderBy": [],
+      "compositeIndex": "NOT_EXPECTED_WITH_DEFAULT_SINGLE_FIELD_INDEX_MERGING",
+      "realFirestoreIndexValidation": "NOT_RUN",
+      "clientDelete": "DENIED"
+    }
+  ],
   "documentReads": [
     "users/{auth.uid}",
     "projects/{projectId}",
@@ -45,7 +62,7 @@
   ],
   "compositeIndexesRequiredByObservedQueries": 0,
   "realFirestoreIndexValidation": "PASS_QUERY_SHAPES_VIA_IAM_AGGREGATE",
-  "reason": "Only single equality filters; server orderBy is absent. Default single-field indexes are assumed, not remotely verified.",
-  "checkedAt": "2026-11-07T16:27:13.971Z",
-  "applicationRulesOnSharedProject": "DENY_ALL_NOT_DEPLOYED"
+  "reason": "Q01-Q04 use single equality filters without server orderBy. The shared database reported READY default collection-scope single-field indexes.",
+  "checkedAt": "2026-12-04T15:09:05.767Z",
+  "applicationRulesOnSharedProject": "PHASE_1_PUBLISHED_PHASE_2_NOT_DEPLOYED"
 }

@@ -2,9 +2,9 @@
 
 ## Incelemeye Verilecekler
 
-GitHub kaynak ZIP'i; data/ modülü, mevcut FlutterFire nesnesini koruyan kök firebase.json, analysis_options.yaml dışlama ekleri, beş mevcut lib/ model/servis dosyasının kaynak commit'leriyle aynı içerikleri, CI ve .firebaserc referansını içerir. Üretim model/servis kaynağı lib/ içinde tektir. Ayrı branch/PR üzerinden veri sorumlusu, model/servis sahipleri ve yayın yetkilisi inceler.
+Güncel main, PR #4 ile birleşen Phase 1 veri altyapısını ve ortak Firebase yapılandırmasını içerir. Phase 2 incelemesi atanmış branch'in main'e göre farkı üzerinden yapılır. Veri sözleşmesi, ADR, Rules, sorgu/indeks etkisi ve test kanıtı birlikte değerlendirilir.
 
-Bu ZIP, ekip main'ine push edilmemiş yerel bütünleşik ilk aşama çalışma ağacıdır. Mevcut GitHub PR başları teslim notlarında sabitlenmiştir; merge/push işlemi kullanıcı tarafından yapılır. Uzak main'e merge/push yapılmadı. Ekip dalları daha önce birleştirilmişse aynı dosyaları yeniden eklemek yerine güncel içerik farkını inceleyin. Canan feature dalındaki eski kök firestore.rules kaldırılmalı; tek kaynak data/firestore/firestore.rules olmalıdır. Kök FlutterFire nesnesi ve başka ekip ayarları korunur.
+Üretim model ve servisleri lib/ içinde kalır. Rules'ın tek kaynağı data/firestore/firestore.rules dosyasıdır. Kök FlutterFire nesnesi ve ortak Firebase ayarları korunur.
 
 ## Kabul Olcutleri
 
@@ -27,4 +27,4 @@ Yayın sonrası doğru Rules release/hash ve indeks durumu tekrar okunur; yetkil
 
 ## Geri Donus
 
-Önceki gözlenen Rules deny-all'dır. Buna dönmek veri silmez fakat istemci işlemlerini durdurur; etkisi yayın sorumlusunca değerlendirilir. Yeni şemaya yazılmış veriler eski kod/Rules'a dönmekle eski hâline gelmez. İndeks silme veya restore otomatik rollback değildir. Sorun varsa güvenli erişim sınırı korunarak yetkili düzeltme/geri dönüş kaydı tutulur. Eski snapshot/restore aracı onaysız ortak hedefte çalıştırılmaz.
+Yayın yetkilisi geri dönüş için yayın öncesinde doğrulanan Rules release kimliğini ve kaynak hash'ini kullanır. 4 Aralık 2026 denetiminde yayındaki Rules Phase 1 kaynağıyla eşleşti. Geri dönüşten önce Phase 2 alanları yazılmış belgelerin önceki kurallarla yazma uyumu değerlendirilir. Veri dönüşümü, indeks değişikliği ve restore ayrı işletim kararları gerektirir.

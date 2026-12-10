@@ -30,15 +30,23 @@ service cloud.firestore {
       allow list, delete: if false;
       allow create, update: if signedIn() && request.auth.uid == uid && validUser(request.resource.data);
     }
+    function validCapacity(d) {
+      return !('capacity' in d)
+        || (d.capacity is int && d.capacity > 0 && d.capacity >= d.memberIds.size());
+    }
+    function hasOpenSeat(d) {
+      return !('capacity' in d) || (validCapacity(d) && d.capacity > d.memberIds.size());
+    }
     function validProject(d) {
       return d.keys().hasAll(['title','description','ownerId','ownerName','technologies','neededRoles','status','memberIds','createdAt','updatedAt'])
-        && d.keys().hasOnly(['title','description','ownerId','ownerName','technologies','neededRoles','status','memberIds','createdAt','updatedAt'])
+        && d.keys().hasOnly(['title','description','ownerId','ownerName','technologies','neededRoles','status','memberIds','createdAt','updatedAt','category','capacity'])
         && normalized(d.title,3,100)
         && normalized(d.description,10,2000)
         && text(d.ownerId,1,128) && text(d.ownerName,0,200)
         && labels(d.technologies,30) && labels(d.neededRoles,30)
-        && d.status in ['open','closed'] && d.memberIds is list
+        && d.status in ['open','closed','completed'] && d.memberIds is list
         && d.memberIds.size() == d.memberIds.toSet().size()
+        && (!('category' in d) || d.category is string) && validCapacity(d)
         && d.createdAt is timestamp && d.updatedAt == request.time && d.updatedAt >= d.createdAt;
     }
     function projectBefore(id) { return get(/databases/$(database)/documents/projects/$(id)).data; }
@@ -70,7 +78,7 @@ service cloud.firestore {
         && request.resource.data.ownerName == resource.data.ownerName
         && request.resource.data.createdAt == resource.data.createdAt
         && (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'title','description','technologies','neededRoles','status','updatedAt'])
+          'title','description','technologies','neededRoles','status','updatedAt','category','capacity'])
           || addAcceptedMember(id,resource.data,request.resource.data));
     }
     function validApplication(d) {
@@ -87,6 +95,7 @@ service cloud.firestore {
       let p = projectBefore(d.projectId);
       let after = projectAfter(d.projectId);
       return p.status == 'open' && after.status == 'open'
+        && hasOpenSeat(p) && hasOpenSeat(after)
         && p.ownerId == d.ownerId && p.title == d.projectTitle
         && p.ownerId != request.auth.uid && !(request.auth.uid in p.memberIds)
         && !(request.auth.uid in after.memberIds);
