@@ -117,6 +117,50 @@ class _TopBar extends StatelessWidget {
   final bool isMobile;
   final AuthService? authService;
 
+  static PopupMenuItem<String> _menuItem({
+    required String value,
+    required IconData icon,
+    required String label,
+    Color? color,
+    bool isActive = false,
+  }) {
+    final itemColor = color ?? (isActive ? AppTheme.primary : AppTheme.ink);
+    return PopupMenuItem<String>(
+      value: value,
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive ? AppTheme.softPurple : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: itemColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: itemColor,
+                  fontSize: 14,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ),
+            if (isActive)
+              const Icon(
+                Icons.circle,
+                size: 7,
+                color: AppTheme.primary,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   static const String _signOutAction = '__sign_out__';
 
   Future<void> _handleSignOut(BuildContext context, AuthService auth) async {
@@ -242,43 +286,167 @@ class _TopBar extends StatelessWidget {
                 ),
                 PopupMenuButton<String>(
                   tooltip: 'Menüyü aç',
-                  icon: const Icon(Icons.menu_rounded),
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: const Icon(
+                      Icons.menu_rounded,
+                      color: AppTheme.ink,
+                      size: 20,
+                    ),
+                  ),
+                  color: AppTheme.surface,
+                  elevation: 6,
+                  offset: const Offset(0, 48),
+                  constraints: const BoxConstraints(
+                    minWidth: 236,
+                    maxWidth: 276,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: const BorderSide(color: AppTheme.border),
+                  ),
                   onSelected: (value) {
                     if (value == _signOutAction) {
                       _handleSignOut(context, auth);
-                    } else {
+                    } else if (value != '__home__') {
                       HomeScreen._navigate(context, value);
                     }
                   },
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: AppRoutes.projects,
-                      child: Text('Projeleri keşfet'),
-                    ),
-                    if (isSignedIn) ...[
-                      const PopupMenuItem(
-                        value: AppRoutes.profile,
-                        child: Text('Profilim'),
+                  itemBuilder: (context) {
+                    final user = snapshot.data;
+                    final displayName = user?.displayName?.trim();
+                    final userTitle =
+                        (displayName != null && displayName.isNotEmpty)
+                            ? displayName
+                            : 'DevHub Üyesi';
+                    final userSubtitle = user?.email ?? 'Oturum açık';
+                    final errorColor = Theme.of(context).colorScheme.error;
+
+                    return [
+                      PopupMenuItem<String>(
+                        enabled: false,
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSignedIn
+                                ? AppTheme.softPurple
+                                : AppTheme.canvas,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.border),
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor: isSignedIn
+                                    ? AppTheme.primary
+                                    : AppTheme.muted.withValues(alpha: 0.2),
+                                child: Icon(
+                                  isSignedIn
+                                      ? Icons.person_rounded
+                                      : Icons.person_outline_rounded,
+                                  size: 18,
+                                  color: isSignedIn
+                                      ? Colors.white
+                                      : AppTheme.muted,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      isSignedIn ? userTitle : 'DevHub Hesabı',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppTheme.ink,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      isSignedIn
+                                          ? userSubtitle
+                                          : 'Giriş yap veya katıl',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppTheme.muted,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const PopupMenuItem(
-                        value: AppRoutes.applications,
-                        child: Text('Başvurularım'),
+                      _menuItem(
+                        value: '__home__',
+                        icon: Icons.home_rounded,
+                        label: 'Ana sayfa',
+                        isActive: true,
                       ),
-                      const PopupMenuItem(
-                        value: _signOutAction,
-                        child: Text('Çıkış yap'),
+                      _menuItem(
+                        value: AppRoutes.projects,
+                        icon: Icons.explore_outlined,
+                        label: 'Projeleri keşfet',
                       ),
-                    ] else ...[
-                      const PopupMenuItem(
-                        value: AppRoutes.login,
-                        child: Text('Giriş yap'),
-                      ),
-                      const PopupMenuItem(
-                        value: AppRoutes.register,
-                        child: Text('Kayıt ol'),
-                      ),
-                    ],
-                  ],
+                      if (isSignedIn) ...[
+                        _menuItem(
+                          value: AppRoutes.createProject,
+                          icon: Icons.add_circle_outline_rounded,
+                          label: 'Proje oluştur',
+                        ),
+                        const PopupMenuDivider(height: 12),
+                        _menuItem(
+                          value: AppRoutes.profile,
+                          icon: Icons.account_circle_outlined,
+                          label: 'Profilim',
+                        ),
+                        _menuItem(
+                          value: AppRoutes.applications,
+                          icon: Icons.assignment_outlined,
+                          label: 'Başvurularım',
+                        ),
+                        const PopupMenuDivider(height: 12),
+                        _menuItem(
+                          value: _signOutAction,
+                          icon: Icons.logout_rounded,
+                          label: 'Çıkış yap',
+                          color: errorColor,
+                        ),
+                      ] else ...[
+                        const PopupMenuDivider(height: 12),
+                        _menuItem(
+                          value: AppRoutes.login,
+                          icon: Icons.login_rounded,
+                          label: 'Giriş yap',
+                        ),
+                        _menuItem(
+                          value: AppRoutes.register,
+                          icon: Icons.person_add_alt_1_rounded,
+                          label: 'Kayıt ol',
+                          color: AppTheme.primary,
+                        ),
+                      ],
+                    ];
+                  },
                 ),
               ],
             ],
