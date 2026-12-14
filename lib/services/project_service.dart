@@ -136,6 +136,13 @@ class ProjectService {
       };
       await _projects.doc(project.id).update(updates);
     } on FirebaseException catch (e) {
+      // Form açıkken üye eklenmiş olabilir; ret nedeni güncel üyelerle açıklandı
+      if (project.capacity != null && e.code == 'permission-denied') {
+        final members = (await _liveProject(project.id)).memberIds.length;
+        if (project.capacity! < members) {
+          throw 'Kontenjan mevcut üye sayısından ($members) az olamaz.';
+        }
+      }
       throw _handleFirestoreException(e);
     }
   }
@@ -147,14 +154,11 @@ class ProjectService {
       throw 'Yalnızca proje sahibi bu projeyi silebilir.';
     }
     try {
-      final appsSnap = await _applications
-          .where('projectId', isEqualTo: project.id)
-          .where('ownerId', isEqualTo: user.uid)
-          .get();
+      final appsSnap = await _applicationsOwnedBy(user.uid).get();
 
       final batch = _firestore.batch();
       for (final doc in appsSnap.docs) {
-        batch.delete(doc.reference);
+        if (doc.data()['projectId'] == project.id) batch.delete(doc.reference);
       }
       batch.delete(_projects.doc(project.id));
       await batch.commit();
@@ -213,30 +217,33 @@ class ProjectService {
     );
 
     try {
-      await _firestore.runTransaction((tx) async {
+      // Web'de işlem içinden fırlatılan mesaj kaybolduğu için mesaj döndürülüp dışarıda fırlatıldı
+      final error = await _firestore.runTransaction<String?>((tx) async {
         final liveProjectSnap = await tx.get(projectRef);
         if (!liveProjectSnap.exists || liveProjectSnap.data() == null) {
-          throw 'Proje bulunamadı. Silinmiş olabilir.';
+          return 'Proje bulunamadı. Silinmiş olabilir.';
         }
         final liveProject =
             Project.fromMap(liveProjectSnap.data()!, liveProjectSnap.id);
         if (!liveProject.isOpen) {
-          throw 'Bu proje şu anda başvurulara kapalı.';
+          return 'Bu proje şu anda başvurulara kapalı.';
         }
         if (liveProject.isFull) {
-          throw 'Bu projenin kontenjanı dolmuştur.';
+          return 'Bu projenin kontenjanı dolmuştur.';
         }
 
         final existing = await tx.get(ref);
         if (existing.exists) {
-          throw 'Bu projeye zaten başvurdun.';
+          return 'Bu projeye zaten başvurdun.';
         }
         tx.set(ref, {
           ...application.toMap(),
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
+        return null;
       });
+      if (error != null) throw error;
     } on FirebaseException catch (e) {
       throw _handleFirestoreException(e);
     }
@@ -255,11 +262,8 @@ class ProjectService {
   Stream<List<ProjectApplication>> streamIncomingApplications(
       {String? projectId}) {
     final uid = _requireUid();
-    return _applications
-        .where('ownerId', isEqualTo: uid)
-        .snapshots()
-        .map(_toSortedApplications)
-        .map((list) => projectId == null
+    return _applicationsOwnedBy(uid).snapshots().map(_toSortedApplications).map(
+        (list) => projectId == null
             ? list
             : list.where((a) => a.projectId == projectId).toList());
   }
@@ -293,6 +297,11 @@ class ProjectService {
     try {
       await batch.commit();
     } on FirebaseException catch (e) {
+      // Kontenjanı Rules korur; ret nedeni doluluksa kullanıcıya açıkça söylendi
+      if (accept && e.code == 'permission-denied') {
+        final live = await _liveProject(application.projectId);
+        if (live.isFull) throw 'Bu projenin kontenjanı dolmuştur.';
+      }
       throw _handleFirestoreException(e);
     }
   }
@@ -300,6 +309,19 @@ class ProjectService {
   // ---------------------------------------------------------------------------
   // Yardımcılar
   // ---------------------------------------------------------------------------
+
+  // Gelen başvurular; liste ve silme aynı sorguyu kullanır
+  Query<Map<String, dynamic>> _applicationsOwnedBy(String uid) =>
+      _applications.where('ownerId', isEqualTo: uid);
+
+  // Ekrandaki proje eski olabileceği için sunucudaki güncel hali okundu
+  Future<Project> _liveProject(String projectId) async {
+    final doc = await _projects
+        .doc(projectId)
+        .get(const GetOptions(source: Source.server));
+    if (!doc.exists) throw 'Proje bulunamadı. Silinmiş olabilir.';
+    return Project.fromMap(doc.data()!, doc.id);
+  }
 
   String _requireUid() {
     final uid = currentUserId;
